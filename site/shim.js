@@ -130,6 +130,7 @@ window.OF_WEB={
   crearUsuario:(email,password)=>callApi("crearUsuario",{email,password}),
   usuarios:()=>callApi("usuarios",{}),
   leerContratos:(jid)=>callApi("leerContratos",{jid}),
+  cargarPlantillas:(pid)=>callApi("cargarPlantillas",{pid}),
   async salir(){await sb.auth.signOut();try{localStorage.removeItem("of_auth")}catch(_){}location.reload()},
   get email(){return ME&&ME.email},
   async cambiarClave(pw){const {error}=await sb.auth.updateUser({password:pw});if(error)throw error}
