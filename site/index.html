@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="app-ver" content="1796553326"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Only Football</title><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Only Football"><meta name="robots" content="noindex,nofollow"></head><body>
+<html lang="es"><head><meta charset="utf-8"><meta name="app-ver" content="1796553903"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Only Football</title><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Only Football"><meta name="robots" content="noindex,nofollow"></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600&family=Saira+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -385,7 +385,7 @@ label.btn{position:relative}
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="shim.js?v=1796553326"></script>
+<script src="shim.js?v=1796553903"></script>
 <script>
 /* ===================== Constantes ===================== */
 const CATS=[
@@ -1739,17 +1739,6 @@ function pitchSVG(p){
 }
 function lineupKey(team,grupo,i){return team+":"+grupo+":"+i}
 function lineupInfo(p,key){const [team,grupo,i]=key.split(":");const al=p.alineaciones||{};const t=al[team]||{};const arr=t[grupo]||[];const x=arr[+i];return x?{...x,team}:null}
-const PL_MIN=15;
-function plantillasPend(p){const pp=p.plantillasPedido||{};return pp.estado==="pendiente"&&Date.now()-Date.parse(pp.pedido||"")<PL_MIN*60000}
-function plantillasBoton(p){if(!p.besoccerUrl&&!p.localUrl&&!p.visitanteUrl)return"";const pp=p.plantillasPedido||{};
-  if(plantillasPend(p)||(S.plPid&&S.plPid[p.id]))return`<div class="callout" style="margin:0 0 8px"><b>Cargando plantillas…</b> Estarán aquí en unos 5 minutos; aparecerán solas, no hace falta recargar.</div>`;
-  return`${pp.estado==="error"||(pp.estado==="pendiente")?`<div class="callout warn" style="margin:0 0 8px">${pp.estado==="error"&&pp.nota?esc(pp.nota)+" ":""}No se han podido cargar las plantillas. Puedes volver a intentarlo.</div>`:""}<div class="row" style="margin:0 0 8px"><button class="btn" data-act="cargarPl" data-id="${esc(p.id)}">Cargar plantillas</button></div>`}
-async function cargarPlantillasYa(pid){
-  if(!window.OF_WEB||!window.OF_WEB.cargarPlantillas)return toast("Esta opción solo funciona en la app web.");
-  S.plPid=S.plPid||{};if(S.plPid[pid])return;S.plPid[pid]=1;render();
-  try{const r=await window.OF_WEB.cargarPlantillas(pid);toast(r&&r.yaPedido?"Ya se están buscando las plantillas: estarán en unos minutos.":"Buscando las plantillas en BeSoccer: estarán en unos 5 minutos.");setTimeout(()=>{delete S.plPid[pid];render()},PL_MIN*60000)}
-  catch(e){console.error(e);delete S.plPid[pid];render();toast(e.message==="sin_token"?"El botón aún no está activado (falta la clave de la tarea en claude.ai). Avisa a Josemi.":(e.message||"No se pudo poner en marcha la búsqueda."))}
-}
 function alineacionesPanel(p){
   const al=p.alineaciones||{};const fuente=al.fuente;
   const team=S.f.lteam==="visitante"?"visitante":"local";
@@ -1761,7 +1750,7 @@ function alineacionesPanel(p){
     ${hayAlgo?`<div class="tabs" role="tablist"><button role="tab" aria-selected="${team==="local"}" data-act="lteam" data-v="local">${esc(p.local||"Local")}</button><button role="tab" aria-selected="${team==="visitante"}" data-act="lteam" data-v="visitante">${esc(p.visitante||"Visitante")}</button></div>
       ${sec("titulares","Titulares")}${sec("suplentes","Suplentes")}${sec("plantilla","Plantilla")}
       <p class="muted small" style="margin:6px 0 0">Arrastra al jugador hasta el campo, o tócalo y después toca el sitio del campo donde juega.</p>`
-    :`${plantillasBoton(p)}<p class="muted small" style="margin:0">${p.besoccerUrl?"La hora y las plantillas de los dos equipos se cargan solas cada mañana a las 09:13 para los partidos que ya están dados de alta. Si has metido el partido más tarde, pulsa «Cargar plantillas».":"Este partido se apuntó a mano y no está enlazado con BeSoccer, así que no se cargan las plantillas."} Mientras, puedes tocar el campo para marcar a un jugador a mano.</p>`}
+    :`<p class="muted small" style="margin:0">${p.besoccerUrl?"La hora y las plantillas de los dos equipos se cargan solas en la revisión de la mañana siguiente a asignar el partido (09:13). Si lo necesitas antes, pulsa «Ejecutar ahora» en la tarea «Captación diaria» de claude.ai.":"Este partido se apuntó a mano y no está enlazado con BeSoccer, así que no se cargan las plantillas."} Mientras, puedes tocar el campo para marcar a un jugador a mano.</p>`}
     ${al.actualizado?`<div class="muted small">Actualizado ${esc(new Date(al.actualizado).toLocaleString("es-ES",{weekday:"short",hour:"2-digit",minute:"2-digit"}))}</div>`:""}
   </section>`;
 }
@@ -2327,7 +2316,6 @@ document.addEventListener("click",async e=>{
       el.disabled=true;try{const r=await window.OF_WEB.crearUsuario(em.trim(),pw);await S.db.doc("miembros/"+id).update({userId:r.id,email:em.trim().toLowerCase(),activo:true});toast((m.userId?"Contraseña cambiada":"Acceso creado")+": "+em.trim()+" / "+pw)}catch(e){console.error(e);toast(e.message||"No se pudo crear el acceso.")}el.disabled=false;render();break}
     case"unlink":{const id=el.dataset.id;await safe(()=>S.db.doc("miembros/"+id).update({userId:""}),"Cuenta desvinculada");render();break}
     case"importar":importar();break;
-    case"cargarPl":cargarPlantillasYa(el.dataset.id);break;
     case"lectLeer":if(!S.sample&&window.OF_WEB)pedirLectura(el.dataset.id);else leerContratos(el.dataset.id);break;
     case"lectGuardar":guardarLectura(el.dataset.id);break;
     case"lectDescartar":delete S.lectura[el.dataset.id];render();break;

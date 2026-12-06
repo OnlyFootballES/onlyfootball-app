@@ -97,32 +97,6 @@ Deno.serve(async (req) => {
       if (!r.ok) { const t = await r.text(); console.error("fire", r.status, t); return json({ error: r.status === 429 ? "Demasiadas lecturas en la última hora; prueba más tarde." : "No se pudo poner en marcha la lectura (" + r.status + ")." }, 502); }
       return json({ ok: true });
     }
-    if (accion === "cargarPlantillas") {
-      // Botón «Cargar plantillas» (cualquier miembro de la agencia): marca el partido y pone en marcha
-      // la tarea «Plantillas al momento ONLY FOOTBALL», que las busca en BeSoccer.
-      const { data: mi } = await admin.from("docs").select("id").eq("col", "miembros").eq("data->>userId", ud.user.id).maybeSingle();
-      const { data: ow } = await admin.from("app_owners").select("email").eq("email", (ud.user.email || "").toLowerCase()).maybeSingle();
-      if (!mi && !ow) return json({ error: "Tu usuario no está dado de alta en la agencia." }, 403);
-      const b1 = await req.json().catch(() => ({}));
-      const pid = String(b1.pid || "");
-      const { data: pr } = await admin.from("docs").select("data").eq("col", "captacion_partidos").eq("id", pid).maybeSingle();
-      if (!pr) return json({ error: "No encuentro ese partido." }, 404);
-      const pd = pr.data || {};
-      if (!pd.besoccerUrl && !pd.localUrl && !pd.visitanteUrl) return json({ error: "Este partido no está enlazado con BeSoccer, así que no se pueden cargar las plantillas." }, 400);
-      const prev = pd.plantillasPedido || {};
-      if (prev.estado === "pendiente" && Date.now() - Date.parse(prev.pedido || "") < 15 * 60000) return json({ ok: true, yaPedido: true });
-      const furl = Deno.env.get("PLANTILLAS_FIRE_URL"), ftok = Deno.env.get("PLANTILLAS_FIRE_TOKEN");
-      if (!furl || !ftok) return json({ error: "sin_token" }, 503);
-      const por = mi ? mi.id : "josemi";
-      const pedido = new Date().toISOString();
-      await op({ tipo: "update", col: "captacion_partidos", id: pid, data: { plantillasPedido: { estado: "pendiente", pedido, por, hecho: null, nota: "" } } });
-      const r = await fetch(furl, { method: "POST", headers: { Authorization: "Bearer " + ftok, "anthropic-version": "2026-10-21", "anthropic-beta": "experimental-cc-routine-2026-04-01", "Content-Type": "application/json" },
-        body: JSON.stringify({ text: "Plantillas pedidas desde la app (botón «Cargar plantillas») para el partido con id " + pid + " (" + (pd.local || "") + " – " + (pd.visitante || "") + ")." }) });
-      if (!r.ok) { const t = await r.text(); console.error("fire plantillas", r.status, t);
-        await op({ tipo: "update", col: "captacion_partidos", id: pid, data: { plantillasPedido: { estado: "error", pedido, por, hecho: new Date().toISOString(), nota: "No se pudo poner en marcha la búsqueda." } } });
-        return json({ error: r.status === 429 ? "Se han pedido demasiadas búsquedas en poco tiempo; prueba más tarde." : "No se pudo poner en marcha la búsqueda (" + r.status + ")." }, 502); }
-      return json({ ok: true });
-    }
     const email = (ud.user.email || "").toLowerCase();
     const { data: own } = await admin.from("app_owners").select("email").eq("email", email).maybeSingle();
     if (!own) return json({ error: "Solo Josemi puede hacer esto." }, 403);
