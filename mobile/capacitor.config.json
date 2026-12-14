@@ -1,0 +1,17 @@
+{
+  "appId": "es.onlyfootball.app",
+  "appName": "Only Football",
+  "webDir": "www",
+  "server": {
+    "url": "https://onlyfootball.pages.dev",
+    "allowNavigation": ["onlyfootball.pages.dev", "*.supabase.co"],
+    "errorPath": "offline.html"
+  },
+  "backgroundColor": "#000000",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scheme": "Only Football" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#000000", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#000000", "overlaysWebView": false }
+  }
+}

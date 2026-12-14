@@ -112,11 +112,20 @@ async function fixBlobs(root){
   const imgs=[...root.querySelectorAll('img[src^="/_blob/"]')];if(root.matches&&root.matches('img[src^="/_blob/"]'))imgs.push(root);
   imgs.forEach(async img=>{const id=img.getAttribute("src").slice(7);img.dataset.blob=id;img.removeAttribute("src");try{if(!blobUrls.has(id))blobUrls.set(id,URL.createObjectURL(await blobOf(id)));img.src=blobUrls.get(id)}catch(e){}});
 }
-document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest('a[href^="/_blob/"]');if(!a)return;e.preventDefault();const w=window.open("","_blank");try{const b=await blobOf(a.getAttribute("href").slice(7));const u=URL.createObjectURL(b);if(w)w.location=u;else location.href=u}catch(_){if(w)w.close()}},true);
+/* ---------- app nativa (Capacitor): guardar/compartir archivos y botón atrás ---------- */
+const CAP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor:null;
+function b64OfBlob(b){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=ko;r.readAsDataURL(b)})}
+async function nativeShare(blob,filename){const P=CAP.Plugins;const path=(Date.now()+"_"+(filename||"archivo")).replace(/[\\/:*?"<>|]+/g,"_");
+  const w=await P.Filesystem.writeFile({path,data:await b64OfBlob(blob),directory:"CACHE"});
+  await P.Share.share({title:filename,files:[w.uri],dialogTitle:filename}).catch(e=>{if(!/cancel/i.test(String(e&&e.message)))throw e})}
+if(CAP&&CAP.Plugins.App){CAP.Plugins.App.addListener("backButton",({canGoBack})=>{if(canGoBack)history.back();else CAP.Plugins.App.minimizeApp()})}
+document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest('a[href^="/_blob/"]');if(!a)return;e.preventDefault();
+  if(CAP){try{const b=await blobOf(a.getAttribute("href").slice(7));await nativeShare(b,a.getAttribute("download")||a.textContent.trim()||"documento")}catch(_){}return}
+  const w=window.open("","_blank");try{const b=await blobOf(a.getAttribute("href").slice(7));const u=URL.createObjectURL(b);if(w)w.location=u;else location.href=u}catch(_){if(w)w.close()}},true);
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1)fixBlobs(n)})}).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ---------- descargas ---------- */
-const downloads={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=filename||"archivo";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}};
+const downloads={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data]);if(CAP)return nativeShare(blob,filename);const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=filename||"archivo";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}};
 
 /* ---------- usuario ---------- */
 let ME=null;

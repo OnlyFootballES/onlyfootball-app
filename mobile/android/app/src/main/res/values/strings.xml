@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Only Football</string>
+    <string name="title_activity_main">Only Football</string>
+    <string name="package_name">es.onlyfootball.app</string>
+    <string name="custom_url_scheme">es.onlyfootball.app</string>
+</resources>
