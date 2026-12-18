@@ -17,11 +17,17 @@ Cada cambio en `mobile/` lanza la acción de GitHub «App Android (prueba)», qu
 `OnlyFootball-android-prueba` (APK de prueba) en la pestaña Actions. Se instala en el móvil
 permitiendo «instalar apps de origen desconocido». Para Google Play hará falta una versión firmada.
 
-## iPhone (en el Mac)
-1. Instalar Xcode (App Store) y Node 24 o superior (https://nodejs.org).
-2. `git clone https://github.com/OnlyFootballES/onlyfootball-app` y `cd onlyfootball-app/mobile`
-3. `npm ci` y luego `npx cap sync ios`
-4. `npx cap open ios` → se abre Xcode.
-5. En Xcode: proyecto App › Signing & Capabilities › Team = cuenta de Apple Developer de la agencia.
-6. Con el iPhone conectado por cable: elegirlo arriba y pulsar ▶ para probar.
-7. Para el equipo: Product › Archive › Distribute App › TestFlight.
+## iPhone (compilado en la nube, sin Mac propio)
+El MacBook Air de 2015 no puede instalar Xcode 26, que Apple exige desde abril de 2026.
+La app de iPhone se compila con la acción de GitHub «App iPhone (TestFlight)» (`.github/workflows/ios.yml`),
+que usa un Mac de GitHub con Xcode 26 y sube la versión a TestFlight.
+
+Una sola vez, cuando la cuenta de Apple Developer esté activa:
+1. App Store Connect › Usuarios y acceso › Integraciones › Claves de API de App Store Connect:
+   crear una clave con acceso «Admin». Descargar el archivo AuthKey_XXXX.p8 (solo se puede descargar una vez).
+2. Anotar el «Key ID», el «Issuer ID» y el ID de equipo (developer.apple.com › Cuenta › Membership › Team ID).
+3. En App Store Connect › Apps › «+» crear la app: nombre «Only Football», ID de paquete `es.onlyfootball.app`, SKU `onlyfootball`.
+4. En GitHub › Settings › Secrets and variables › Actions, crear los secretos
+   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID y ASC_KEY_P8 (pegar el contenido entero del .p8).
+5. Actions › «App iPhone (TestFlight)» › Run workflow. A los ~20 min la versión aparece en TestFlight.
+6. En TestFlight (App Store Connect) añadir al equipo como probadores; cada uno instala la app TestFlight y acepta la invitación.
